@@ -7,6 +7,8 @@ export interface Improvement {
   newNote: string;
   originalCode: string;
   originalNote: string;
+  originalVideo?: string;
+  qolVideo?: string;
 }
 
 export const improvements: readonly Improvement[] = [
@@ -26,7 +28,7 @@ export const improvements: readonly Improvement[] = [
 	.delay
 	call DelayFrames
 	ld a, [wFBMode]
-	cp FRAMEBLOCKMODE_03`,  
+	cp FRAMEBLOCKMODE_03`,
     newNote: ' srl c -> divide el valor entre 2, dos veces (Efectivamente un x4). Si el resultado no es 0 salta la pausa, si lo es, fuerza 1',
     originalCode: String.raw`jr z, .advanceFrameBlockDestAddr ;
 	ld a, [wSubAnimFrameDelay]
@@ -35,7 +37,9 @@ export const improvements: readonly Improvement[] = [
 	ld a, [wFBMode]
 	cp FRAMEBLOCKMODE_03`,
     originalNote: ' ld a, -> Carga fotogramas. ld c, a -> pasa el valor a c. call DelayFrames -> Pausa el juego durante C fotogramas.',
-  },  
+    originalVideo: '/media/original-combates.mp4',
+    qolVideo: '/media/qol-combates.mp4',
+  },
   {
     id: 'movimiento',
     title: 'Movimiento ×2',
@@ -53,7 +57,7 @@ export const improvements: readonly Improvement[] = [
 	call AdvancePlayerSprite
 	ld a, [wWalkCounter]
 	and a
-	jp nz, CheckMapConnections ;`,  
+	jp nz, CheckMapConnections ;`,
     newNote: 'Limpia BIT_TURNING, omite el avance extra si hay salto de borde o pesca (BIT_LEDGE_OR_FISHING), llama dos veces a AdvancePlayerSprite para duplicar la velocidad al caminar sin bici y mantiene al final la comprobación de wWalkCounter hacia CheckMapConnections',
     originalCode: String.raw`.moveAhead2
 	ld hl, wMiscFlags
@@ -71,6 +75,8 @@ export const improvements: readonly Improvement[] = [
 	and a
 	jp nz, CheckMapConnections ;`,
     originalNote: 'BIT_TURNING, comprueba si vas en bici (wWalkBikeSurfState == 1) sin estar en borde ni pescando para aplicar un avance extra con DoBikeSpeedup, ejecuta AdvancePlayerSprite una vez de forma estándar y revisa wWalkCounter para comprobar conexiones de mapa.',
+    originalVideo: '/media/original-caminar.mp4',
+    qolVideo: '/media/qol-caminar.mp4',
   },
   {
     id: 'texto-fast',
@@ -80,7 +86,7 @@ export const improvements: readonly Improvement[] = [
       'La opción FAST muestra los textos inmediatamente. Se elimina el retraso carácter por carácter con el que se imprime el texto normalmente. Los diálogos y mensajes dejan de ser una espera artificial.',
     code: String.raw`DEF TEXT_DELAY_FAST   EQU %000 ; 0
 DEF TEXT_DELAY_MEDIUM EQU %011 ; 3
-DEF TEXT_DELAY_SLOW   EQU %101 ; 5`,  
+DEF TEXT_DELAY_SLOW   EQU %101 ; 5`,
     newNote: 'Baja TEXT_DELAY_FAST a 0 (%000) para eliminar la pausa de 1 frame entre letras y que el texto rápido avance de inmediato, dejando intactos MEDIUM (3) y SLOW (5)',
     originalCode: String.raw`DEF TEXT_DELAY_FAST   EQU %001 ; 1
 DEF TEXT_DELAY_MEDIUM EQU %011 ; 3
@@ -94,7 +100,7 @@ DEF TEXT_DELAY_SLOW   EQU %101 ; 5`,
     detail:
       'Se elimina el sonido repetitivo de alarma que suena cuando el Pokémon activo tiene poca salud. La condición de HP no cambia: solo se silencia el aviso sonoro. El resto del combate se comporta como en el original.',
     code: String.raw`.setLowHealthAlarm
-    ret`,  
+    ret`,
     newNote: 'Rutina vacía',
     originalCode: String.raw`.setLowHealthAlarm
 	ld hl, wLowHealthAlarm
@@ -111,7 +117,7 @@ DEF TEXT_DELAY_SLOW   EQU %101 ; 5`,
     code: String.raw`KadabraEvosMoves:
 ; Evolutions
 	db EVOLVE_LEVEL, 36, ALAKAZAM
-	db 0`,  
+	db 0`,
     newNote: 'Sustituye la condición de intercambio por evolución por nivel (EVOLVE_LEVEL) al alcanzar el nivel 36 para pasar a Alakazam',
     originalCode: String.raw`KadabraEvosMoves:
 ; Evolutions
@@ -137,7 +143,7 @@ IF DEF(_RED)
     db 31, VULPIX
     db 30, MAGMAR
     db 23, PINSIR
-ENDC`,  
+ENDC`,
     newNote: 'Define encuentros exclusivos de Pokemon Blue dentro de la zona Safari',
     originalCode: String.raw`SafariZoneCenterWildMons:
 	def_grass_wildmons 30 ; encounter rate

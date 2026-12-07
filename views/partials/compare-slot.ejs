@@ -1,13 +1,88 @@
-<article class="compare-row">
-  <h3><%= item.title %></h3>
+<%
+  const fallbackVideosById = {
+    combates: {
+      originalVideo: '/media/original-combates.mp4',
+      qolVideo: '/media/qol-combates.mp4',
+    },
+    movimiento: {
+      originalVideo: '/media/original-caminar.mp4',
+      qolVideo: '/media/qol-caminar.mp4',
+    },
+  };
+
+  const sourceObj =
+    typeof item !== 'undefined' && item
+      ? item
+      : typeof improvement !== 'undefined' && improvement
+        ? improvement
+        : {};
+
+  const fallback =
+    sourceObj && sourceObj.id && fallbackVideosById[sourceObj.id]
+      ? fallbackVideosById[sourceObj.id]
+      : {};
+
+  const origUrl =
+    sourceObj.originalVideo || sourceObj.originalSrc || fallback.originalVideo || '';
+  const qolUrl =
+    sourceObj.qolVideo || sourceObj.qolSrc || fallback.qolVideo || '';
+%>
+
+<article class="compare-row" data-compare-id="<%= sourceObj.id || '' %>">
+  <h3><%= sourceObj.title || 'Comparativa' %></h3>
+
   <figure class="media-slot">
     <figcaption><span class="badge">ORIGINAL</span></figcaption>
-    <!-- Reemplazar por <video> o <img> con la captura del juego original -->
-    <span>VIDEO/GIF PENDIENTE</span>
+    <% if (origUrl) { %>
+      <video
+        class="compare-video"
+        controls
+        preload="metadata"
+        playsinline
+        width="480"
+        height="432"
+      >
+        <source src="<%= origUrl %>" type="video/mp4" />
+        Tu navegador no soporta la reproducción de vídeo HTML5.
+      </video>
+    <% } else { %>
+      <span>VIDEO/GIF PENDIENTE</span>
+    <% } %>
   </figure>
+
   <figure class="media-slot">
     <figcaption><span class="badge">QoL</span></figcaption>
-    <!-- Reemplazar por <video> o <img> con la captura del juego con el hack -->
-    <span>VIDEO/GIF PENDIENTE</span>
+    <% if (qolUrl) { %>
+      <video
+        class="compare-video"
+        controls
+        preload="metadata"
+        playsinline
+        width="480"
+        height="432"
+      >
+        <source src="<%= qolUrl %>" type="video/mp4" />
+        Tu navegador no soporta la reproducción de vídeo HTML5.
+      </video>
+    <% } else { %>
+      <span>VIDEO/GIF PENDIENTE</span>
+    <% } %>
   </figure>
 </article>
+
+<script>
+  (() => {
+    const currentScript = document.currentScript;
+    const article = currentScript ? currentScript.previousElementSibling : null;
+    if (!article || !article.matches('.compare-row')) return;
+
+    const videos = Array.from(article.querySelectorAll('.compare-video'));
+    videos.forEach((video) => {
+      video.addEventListener('play', () => {
+        videos.forEach((other) => {
+          if (other !== video) other.pause();
+        });
+      });
+    });
+  })();
+</script>
